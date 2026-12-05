@@ -1,67 +1,80 @@
-# Risu Antigravity
+# Risu-Antigravity Proxy
 
-This plugin integrates **Google Antigravity** as a chat completion provider within RisuAI. It provides access to the models available through Antigravity directly in your chats.
+A standalone **OpenAI-compatible local proxy server and web dashboard** for Google Antigravity, designed to run directly in **Termux (Android)** or any Node.js environment without requiring a RisuAI plugin.
+
+> Forked and refactored from [kangjoseph90/Risu-Antigravity](https://github.com/kangjoseph90/Risu-Antigravity).  
+> Instead of running inside RisuAI's plugin sandbox (`Plugin API v3`), this project hosts a local `/v1` OpenAI-compatible endpoint alongside a Svelte control dashboard so you can connect via RisuAI's built-in **Custom (OpenAI-compatible)** provider—or any other OpenAI-compatible client.
 
 ## Disclaimer
 
-This is an unofficial, community-developed plugin. It is not affiliated with, endorsed by, or supported by Google or the RisuAI project.
+This is an unofficial, community-developed fork. It is not affiliated with, endorsed by, or supported by Google or the RisuAI project.
 
-Use this plugin at your own risk. It is provided "as is", without warranties or guarantees of availability, compatibility, or continued access to Antigravity services. Changes to third-party services may cause the plugin to stop working.
+- Use this software at your own risk. It is provided "as is", without warranties of availability, compatibility, or continued access.
+- Use of an unofficial integration may result in account restrictions or suspension.
+- The maintainers are not responsible for account actions, service interruptions, data loss, or other consequences arising from using this project.
 
-You are responsible for complying with the applicable terms of service and usage policies of Google Antigravity and any other services you access through this plugin. Use of an unofficial integration may result in account restrictions or suspension. The maintainers are not responsible for account actions, service interruptions, data loss, or other consequences arising from use of this plugin.
+## Key Differences from Upstream
+
+- **No RisuAI Plugin Required**: Eliminates Plugin API version coupling, sandbox/`nativeFetch` restrictions, and manual `.js` plugin re-imports.
+- **OpenAI-Compatible Endpoint (`/v1`)**: Works natively with RisuAI `Custom (OpenAI-compatible)`, SillyTavern, and standard OpenAI SDK clients.
+- **Termux-Friendly**: Pure JavaScript/TypeScript dependencies only (no native C++ addons like `better-sqlite3`).
+- **Unified Localhost Dashboard**: Preserves the familiar tabbed UI (`Chat`, `Memory`, `Emotion`, `Translate`, `Other`), token status indicators, and JSON backup/restore in a standalone web app.
 
 ## Features
 
-### Google Antigravity Provider
+- **Authentication & Token Management**: Handles login, token expiration tracking, and automatic refreshing on the server side (`./data/auth.json`).
+- **Profile Aliases & Suffix Routing**:
+  - Use profile aliases configured in the dashboard (`antigravity-chat`, `antigravity-memory`, `antigravity-emotion`, `antigravity-translate`, `antigravity-other`).
+  - Or pass a model ID directly with an optional reasoning suffix (e.g., `model-name:high`, `model-name:low`).
+- **RisuAI-Friendly Output**: Optional `<think>...</think>` wrapping for reasoning/thought parts and full SSE streaming support.
+- **Connection Tester**: Built-in quick test (`hi`) from the dashboard to verify end-to-end authentication and model responses.
+- **Backup & Restore**: Export and import configuration presets as JSON.
 
--   **Seamless Integration**: Registers fixed Chat, Memory, Emotion, Translate, and Other entries in RisuAI’s model list.
+## Quick Start (Termux / Node.js)
 
-### Authentication & Security
+### Prerequisites
 
--   **Secure Login**: Handles authentication securely using access tokens.
--   **Token Management**: Automatically manages access token expiration and refreshing.
--   **Multiple Accounts**: Switch manually, fall back on errors, or rotate requests across enabled accounts.
+- Node.js 20+ (on Termux, use F-Droid or GitHub Releases version of Termux and install via `pkg install -y git nodejs-lts`)
 
-### Model Management
+### Installation & Build
 
--   **Model Selection**: Choose a model, reasoning level, parameters, and streaming separately in each request-type tab.
--   **Configuration**: Customize model parameters to suit your needs.
-
-### User Interface
-
--   **Easy Setup**: Simple UI for logging in and configuring the provider.
--   **Status Indicators**: Visual indicators for login status and service tier.
-
----
-
-## Plugin API v3
-
-Requires RisuAI with Plugin API 3.0. Configure each request type in **Settings → Antigravity**, then select the matching `[Antigravity] …` entry in RisuAI’s model settings.
-
-Export a file backup before upgrading and import it after installation. API v3 and legacy API 2.1 builds are maintained together and included in each release.
-
-## Installation & Build
-
-### 1. Install Dependencies
-
-```sh
+```bash
+git clone https://github.com/yuriluv/Risu-Antigravity-Proxy.git
+cd Risu-Antigravity-Proxy
 npm install
-```
-
-### 2. Build Plugin
-
-```sh
 npm run build
 ```
 
-This will generate a `dist/risu-antigravity.js` file.
+### Run
 
-### 3. Import to RisuAI
+```bash
+# On Termux (recommended: keeps server alive in background)
+bash start-termux.sh
 
-Import the generated `dist/risu-antigravity.js` file into RisuAI as a plugin.
+# Or standard Node.js start
+npm start
+```
 
----
+Open **`http://localhost:6002`** in your browser to log in, configure model tabs, and copy your RisuAI connection details.
 
-## License
+### Environment Variables
 
-This project is licensed under the **MIT License**.
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PORT` | `6002` | Port for both the web dashboard and `/v1` API |
+| `HOST` | `127.0.0.1` | Bind address (set to `0.0.0.0` for LAN/Tailscale access) |
+
+> **Security note**: `./data/` stores local config and auth tokens (`0600`) and is excluded via `.gitignore`. Never commit `./data/` or `.env` files to a public repository.
+
+## Connecting to RisuAI
+
+1. Open RisuAI → **Settings** → **Model** → select **Custom (OpenAI-compatible)**.
+2. Fill in the connection fields (copyable directly from the dashboard):
+   - **Base URL**: `http://localhost:6002/v1` (or `http://localhost:6002/v1/chat/completions` depending on RisuAI input format)
+   - **Model**: `antigravity-chat` (or `antigravity-translate`, `antigravity-memory`, etc.)
+   - **API Key**: Enter the local key configured in the dashboard, or any placeholder string (e.g., `local`) if local key verification is disabled.
+
+## Credits & License
+
+- Upstream project: [kangjoseph90/Risu-Antigravity](https://github.com/kangjoseph90/Risu-Antigravity)
+- Licensed under the [MIT License](LICENSE).
