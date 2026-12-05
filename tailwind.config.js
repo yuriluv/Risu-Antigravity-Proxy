@@ -1,14 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
-    './src/**/*.{js,ts,svelte}',
+    './web/index.html',
+    './web/src/**/*.{js,ts,svelte}',
   ],
-  important: "#risu-antigravity-container",
-  corePlugins: {
-    preflight: true,
-  },
   theme: {
     extend: {},
   },
   plugins: [],
-}
+};

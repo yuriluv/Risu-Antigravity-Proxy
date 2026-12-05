@@ -1,0 +1,38 @@
+type EventListener = (...args: any[]) => void;
+
+class EventEmitter {
+    private events: Map<string, EventListener[]> = new Map();
+
+    on(event: string, listener: EventListener): void {
+        if (!this.events.has(event)) {
+            this.events.set(event, []);
+        }
+        this.events.get(event)!.push(listener);
+    }
+
+    off(event: string, listener: EventListener): void {
+        const listeners = this.events.get(event);
+        if (!listeners) return;
+        const index = listeners.indexOf(listener);
+        if (index > -1) {
+            listeners.splice(index, 1);
+        }
+    }
+
+    emit(event: string, ...args: any[]): void {
+        const listeners = this.events.get(event);
+        if (!listeners) return;
+        for (const listener of [...listeners]) {
+            listener(...args);
+        }
+    }
+}
+
+export const eventEmitter = new EventEmitter();
+
+export enum AppEvent {
+    ACCOUNTS_CHANGED = 'accounts:changed',
+    ACCOUNT_SIGNED_IN = 'account:signed-in',
+    ACCOUNT_SELECTED = 'account:selected',
+    BACKUP_RESTORE = 'backup:restore',
+}
